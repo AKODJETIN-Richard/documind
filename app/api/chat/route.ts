@@ -1,9 +1,56 @@
 export async function POST(req: Request) {
-  const { question, text } = await req.json();
+  const { question } = await req.json();
+  const fullText = (globalThis as any).docText as string | undefined;
 
-  if (!question || !text) {
-    return Response.json({ error: "Question ou document manquant" }, { status: 400 });
+  if (!question) {
+    return Response.json({ error: "Question manquante" }, { status: 400 });
   }
+  if (!fullText) {
+    return Response.json(
+      { error: "Résume d'abord un document" },
+      { status: 400 }
+    );
+  }
+
+  // 1. Découper en morceaux de 4000 caractères
+  const chunkSize = 4000;
+  const chunks: string[] = [];
+  for (let i = 0; i < fullText.length; i += chunkSize) {
+    chunks.push(fullText.slice(i, i + chunkSize));
+  }
+
+  // 2. Noter chaque morceau selon les mots de la question
+  const words = question
+    .toLowerCase()
+    .split(/[^a-zàâäéèêëîïôöùûüç0-9]+/)
+    .filter((w: string) => w.length > 3);
+
+  const scored = chunks.map((chunk, index) => {
+    const lower = chunk.toLowerCase();
+    let score = 0;
+    for (const word of words) {
+      score += lower.split(word).length - 1;
+    }
+    return { chunk, index, score };
+  });
+
+  // 3. Garder les 3 meilleurs morceaux
+  const best = scored
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+    .filter((item) => item.score > 0);
+
+  console.log(
+    `Question: ${question} | morceaux: ${chunks.length} | meilleurs scores: ${best.map((b) => b.score).join(", ")}`
+  );
+
+  if (best.length === 0) {
+    return Response.json({ answer: "Ce n'est pas dans le document." });
+  }
+
+  const context = best
+    .map((item) => `[Morceau ${item.index + 1}]\n${item.chunk}`)
+    .join("\n\n");
 
   const response = await fetch(
     "https://api.groq.com/openai/v1/chat/completions",
@@ -20,11 +67,11 @@ export async function POST(req: Request) {
           {
             role: "system",
             content:
-              "Tu réponds uniquement à partir du document fourni. Si la réponse n'est pas dans le document, dis exactement : Ce n'est pas dans le document. N'invente rien. Réponds en français, simplement.",
+              "Tu réponds uniquement à partir des morceaux de document fournis. Si la réponse n'y est pas, dis exactement : Ce n'est pas dans le document. N'invente rien. Réponds en français, simplement.",
           },
           {
             role: "user",
-            content: `Document :\n${text.slice(0, 12000)}\n\nQuestion : ${question}`,
+            content: `Morceaux du document :\n${context}\n\nQuestion : ${question}`,
           },
         ],
       }),

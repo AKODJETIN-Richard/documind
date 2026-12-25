@@ -87,9 +87,10 @@ export async function POST(req: Request) {
       miniSummaries.join("\n\n")
     );
 
+    (globalThis as any).docText = text;
     return Response.json({
       summary,
-      text: text.slice(0, 12000),
+      text: "ok",
       pages: totalPages,
       characters: text.length,
     });
