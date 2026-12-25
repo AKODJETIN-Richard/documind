@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DocuMind
 
-## Getting Started
+Application IA qui résume un PDF et répond aux questions uniquement à partir de son contenu, sans hallucination.
 
-First, run the development server:
+## Fonctionnalités
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Upload PDF avec validation du type et de la taille, 50 Mo max
+- Extraction du texte côté serveur
+- Résumé Map-Reduce : découpage du document, résumé de morceaux répartis dans tout le texte, puis résumé final structuré
+- Chat RAG : recherche des morceaux pertinents dans tout le document, réponse uniquement à partir de ces morceaux
+- Réponse "Ce n'est pas dans le document" si l'information est absente
+- Gestion du rate limit de l'API LLM avec pauses entre les appels
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Stack
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- React, Next.js, TypeScript
+- Tailwind CSS
+- react-markdown pour l'affichage des réponses
+- unpdf pour l'extraction PDF
+- API Groq, modèle openai/gpt-oss-120b
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Sécurité
 
-## Learn More
+- La clé API reste côté serveur dans .env.local
+- Elle n'est jamais exposée dans le navigateur
+- Les fichiers .env sont ignorés par Git
 
-To learn more about Next.js, take a look at the following resources:
+## Lancer en local
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+    npm install
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Créer un fichier .env.local avec GROQ_API_KEY=ta_cle_groq, puis :
 
-## Deploy on Vercel
+    npm run dev
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Ouvrir http://localhost:3000
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Limites connues
+
+- La recherche RAG utilise les mots-clés, pas encore les embeddings
+- Le texte du document est gardé en mémoire serveur, pas en base
+- Testé sur un PDF de 1376 pages et 1,9 million de caractères
