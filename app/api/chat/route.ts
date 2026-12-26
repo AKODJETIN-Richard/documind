@@ -1,6 +1,6 @@
 export async function POST(req: Request) {
-  const { question } = await req.json();
-  const fullText = (globalThis as any).docText as string | undefined;
+  const { question, text } = await req.json();
+  const fullText = text as string | undefined;
 
   if (!question) {
     return Response.json({ error: "Question manquante" }, { status: 400 });

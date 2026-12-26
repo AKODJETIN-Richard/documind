@@ -90,7 +90,7 @@ export async function POST(req: Request) {
     (globalThis as any).docText = text;
     return Response.json({
       summary,
-      text: "ok",
+      text,
       pages: totalPages,
       characters: text.length,
     });
