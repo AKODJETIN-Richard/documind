@@ -40,5 +40,5 @@ Ouvrir http://localhost:3000
 ## Limites connues
 
 - La recherche RAG utilise les mots-clés, pas encore les embeddings
-- Le texte du document est gardé en mémoire serveur, pas en base
+- Le texte du document voyage avec chaque question, pas encore de base de données
 - Testé sur un PDF de 1376 pages et 1,9 million de caractères
