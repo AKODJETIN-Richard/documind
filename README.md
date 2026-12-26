@@ -1,5 +1,7 @@
 # DocuMind
 
+Démo en ligne : https://documind-two-sigma.vercel.app
+
 Application IA qui résume un PDF et répond aux questions uniquement à partir de son contenu, sans hallucination.
 
 ## Fonctionnalités
